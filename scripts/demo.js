@@ -1,24 +1,17 @@
-import { createStore, createEvent, addTier, bookTickets, joinWaitlist,cancelBookinq } from "../src/domain/inventory.js";
+import { createStore, createEvent, addTier} from "../src/domain/inventory.js";
 const store = createStore();
-const event = createEvent(store, { title: "Tech Conference", date: "2026-12-20"});
-addTier(store, event.id, { name: "VIP", priceCents: 10000, capacity: 2 });
-console.log("-— Event sells out ---");
-const bl = bookTickets(store, event.id, "VIP", "Ayo", 1);
-const b2 = bookTickets(store, event.id, "VIP", "Bola", 1);
-console.log("Ayo:" , bl.reference, bl.status);
-console.log("Bola:", b2.reference,  b2.status);
-try {
-    bookTickets(store, event.id, "VIP", "Chidi", 1);
-} catch (e) {
-console.log("Chidi tried to buy but:", e.code, "_" , e.message);
-}
-console.log("-—-Two people join waitlist ---");
-joinWaitlist(store, event.id, "VIP", "Chidi", 1);
-joinWaitlist(store, event.id, "VIP", "Dara", 1);
-console.log("Chidi is #1 , Dara is #2");
-
-console.log("— A booking is cancelled, nextperson name ---");
-const result = cancelBookinq(store, bl .reference);
-console.log("Cancelled:", result.cancelled.buyerName);
-console.log("Refund:", result.refundCents, "cents");
-console.log("Promoted from waitlist:", result.promoted.buyerName);
+const event = createEvent(store, {
+    title: "Lagos Tech Fest",
+    city: "Lagos",
+    venue: "Landmark Centre",
+    date: "2026-12-20T18:00:00.0002",
+})
+console.log("Created:", event.title, event.city,
+event.status);
+const tier = addTier(store, event.id, { 
+name: "General",
+priceCents: 5000,
+capacity: 100,
+});
+console.log("Tier added:", tier.name, tier.priceCents, tier.sold);
+console.log("SUCCESS - Build 2 Step 1  works");

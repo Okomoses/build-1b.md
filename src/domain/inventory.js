@@ -10,25 +10,42 @@ export function createStore() {
     };
 }
 
-export function  createEvent(store, {title, date}) {
-    if (!title) throw new DomainError("VALIDATION", "Title is required");
-    if (!date) throw new DomainError("VALIDATION", "date is required");
-    const event = {
-        id: newId(), title, date, tiers: new Map()
-    };
-    store.events.set(event.id, event);
-    return event;
+export function createEvent(store, { title, city, venue, date }) {
+if (!title || typeof title !== "string" || !title.trim())
+throw new DomainError("VALlDATlON", "Title is required");
+if (!city || typeof city !== "string" || !city.trim())
+throw new DomainError("VALlDATlON", "City is required");
+if (!venue || typeof venue !== "string" || !venue.trim())
+throw new DomainError("VALlDATlON", "Venue is required");
+const parsedDate = new Date(date);
+if (!date || isNaN(parsedDate.getTime()))
+throw new DomainError("VALlDATlON", "Date is not a real date");
+const event = {
+id: newId(),
+title: title.trim(),
+city: city.trim(),
+venue: venue.trim(),
+date: parsedDate.toISOString(),
+status: "draft",
+tiers: new Map(),
+}
+store.events.set(event.id, event);
+return event;
 }
 
 export function addTier(store, eventld, { name, priceCents, capacity }) {
-if (!Number.isInteger(priceCents) || priceCents < 0)
-throw new DomainError("VALlDATlON", "Price must be whole cents");
-if (capacity <= 0)
-throw new DomainError("VALlDATlON", "Capacity must be > 0");
 const event = store.events.get(eventld);
 if (!event) throw new DomainError("NOT_FOUND", "Event not found");
-const tier = { name, priceCents, capacity, booked: 0};
-event.tiers.set(name, tier);
+
+if (!name || typeof name !== "string" || !name.trim())
+throw new DomainError("VALlDATlON", "Tier name is required");
+if (!Number.isInteger(priceCents) || priceCents < 0)
+throw new DomainError("VALlDATlON", "Price must be whole cents");
+if (!Number.isInteger(capacity) || capacity < 1)
+throw new DomainError("VALlDATlON", "Capacity must be at least 1");
+
+const tier = { name: name.trim(), priceCents, capacity, sold: 0, booked: 0 };
+event.tiers.set(tier.name, tier);
 return tier;
 }
 
