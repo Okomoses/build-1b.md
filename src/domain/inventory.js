@@ -49,6 +49,14 @@ event.tiers.set(tier.name, tier);
 return tier;
 }
 
+export function publishEvent(store, eventId) {
+const event = store.events.get(eventId);
+if (!event) throw new DomainError ("Event not found");
+if (event.status !== "draft")
+throw new DomainError("CONFLlCT", "Only draft events can be published");
+event.status = "published";
+return event;
+    }
 export function bookTickets(store, eventld, tierName, buyerName, quantity) {
 if (!buyerName) throw new DomainError("VALlDATlON", "Buyer name required");
 if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10)
@@ -62,6 +70,8 @@ if (quantity > available) {
     throw new DomainError("SOLD_OUT", `Only ${available} seats left`);
 }
 tier.booked += quantity;
+tier.sold += quantity;
+
 const booking = { 
     id: newId(),
     reference: newReference(), 
@@ -72,9 +82,10 @@ status: "confirmed",
 store.bookingsByRef.set(booking.reference, booking);
 return booking;
 }
-export function findBookinqBvReference(store, reference) {
+export function findBookinqByReference(store, reference) {
 const booking = store.bookingsByRef.get(reference);
-if (!booking) throw new ("NOT_FOUND", "Booking not found");
+if (!booking) throw new DomainError("NOT_FOUND", "Booking not found");
+
 return booking;
 }
 export function joinWaitlist(store, eventld, tierName, buyerName, quantity) {
@@ -93,6 +104,7 @@ booking.status = "cancelled";
 const event = store.events.get(booking.eventld);
 const tier = event.tiers.get(booking.tierName);
 tier.booked -= booking.quantity;
+tier.sold -= booking.quantity;
 const key = booking.eventld + " " + booking.tierName;
 const queue = store.waitlists.get(key);
 let promoted = null;
@@ -100,3 +112,17 @@ if (queue && !queue.isEmpty()) {
 promoted = queue.dequeue();
 return { cancelled: booking, promoted, refundCents: booking.totalCents };
 }}
+
+export function listEvents(store, { city, status } = {}) {
+let events = [...store.events.values()];
+if (city) {
+events = events.filter(
+(e) => e.city.toLowerCase() === city.toLowerCase()
+    );
+}
+if (status) {
+events = events.filter((e) => e.status === status);
+    }
+events.sort((a, b) => new Date(a.date) - new Date(b.date));
+return events;
+}
