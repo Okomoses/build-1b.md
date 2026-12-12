@@ -89,6 +89,8 @@ if (!booking) throw new DomainError("NOT_FOUND", "Booking not found");
 
 return booking;
 }
+
+
 export function joinWaitlist(store, eventld, tierName, buyerName, quantity) {
 const key = eventld + " "+ tierName;
 if (!store.waitlists.has(key)) store.waitlists.set(key, new waitlistQueue());
@@ -97,6 +99,8 @@ const entry = { buyerName, quantity, ioinedAt: Date.now() };
 queue.enqueue(entry);
 return { position: queue.size, entry };
 }
+
+
 export function cancelBookinq(store, reference) {
 const booking = findBookinqBvReference(store, reference);
 if (booking.status === "cancelled") throw new DomainError("VALlDATlON", "Already cancelled");

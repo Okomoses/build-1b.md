@@ -1,15 +1,14 @@
-import { waitlistQueue } from "../src/domain/waitlistsQueue.js";
+import { createStore, createEvent, addTier, publishEvent, bookTickets, joinWaitlist} from "../src/domain/inventory.js"; 
+const store = createStore();
+const el = createEvent(store, { title: "Lagos Tech Fest", city: "Lagos", venue: "Landmark",date: "2026-12-20" });
+addTier(store, el .id, { name: "General", priceCents: 5000, capacity: 1 });
+publishEvent(store, el .id);
 
-const q = new waitlistQueue();
-q.enqueue("Ada");
-q.enqueue("Tunde");
-q.enqueue("Chiamaka");
+bookTickets(store, el.id, "General", "Ada", 1);
+console.log("Booked 1, now sold out");
 
-console.log("size:", q.size);
-console.log("peek:", q.peek());
-console.log("dequeue 1 :", q.dequeue());
-console.log("dequeue 2:", q.dequeue());
-console.log("peek now:", q.peek());
-console.log("size now:", q.size);
-console.log("isEmpty:", q.isEmpty());
-console.log("SUCCESS - Queue works");
+const W1 = joinWaitlist(store, el.id, "General", "Tunde", 1);
+console.log("Tunde waitlist position:", W1.position);
+const w2 = joinWaitlist(store, el.id, "General", "Chiamaka", 1);
+console.log("Chiamaka waitlist position:", w2.position);
+console.log("SUCCESS - Waitlist works");
