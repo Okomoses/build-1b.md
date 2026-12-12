@@ -14,18 +14,17 @@ export class waitlistQueue {
         if (!this.#tail) {
             this.#head = node;
             this.#tail = node;
-        }
+        } 
         else {
             this.#tail.next = node;
             this.#tail = node;
         }
         this.#size++;
-
-    }
+}
     dequeue() {
         if (!this.#head) return null;
         const value = this.#head.value;
-        //this.#head = this.#head.next;
+        this.#head = this.#head.next;
         if (!this.#head) this.#tail = null;
         this.#size--;
         return value;
