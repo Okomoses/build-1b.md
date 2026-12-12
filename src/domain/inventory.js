@@ -1,6 +1,7 @@
 import { DomainError } from "./errors.js";
 import { newId, newReference } from "./ids.js";
 import  {waitlistQueue} from "./waitlistsQueue.js";
+import { sortEventsByDate } from "./sorting.js";
 
 export function createStore() {
     return {
@@ -123,6 +124,6 @@ events = events.filter(
 if (status) {
 events = events.filter((e) => e.status === status);
     }
-events.sort((a, b) => new Date(a.date) - new Date(b.date));
+events = sortEventsByDate(events);
 return events;
 }
