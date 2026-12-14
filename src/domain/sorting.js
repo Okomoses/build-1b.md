@@ -1,8 +1,8 @@
-export function merqeSort(arr, compare) {
+export function mergeSort(arr, compare) {
     if (arr.length <= 1) return [...arr];
         const mid = Math.floor(arr.length / 2);
-        const left = merqeSort(arr.slice(0, mid), compare);
-        const right = merqeSort(arr.slice(mid), compare);
+        const left = mergeSort(arr.slice(0, mid), compare);
+        const right = mergeSort(arr.slice(mid), compare);
     return merge(left, right, compare);
 }
 function merge(left, right, compare) {
@@ -15,5 +15,5 @@ function merge(left, right, compare) {
 return [...out, ...left.slice(i), ...right.slice(j)];
         }
 export function sortEventsByDate(events) {
-return merqeSort(events, (a, b) => new Date(a.date) - new Date(b.date));
+return mergeSort(events, (a, b) => new Date(a.date) - new Date(b.date));
 }

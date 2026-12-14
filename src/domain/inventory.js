@@ -51,13 +51,37 @@ return tier;
 }
 
 export function publishEvent(store, eventId) {
-const event = store.events.get(eventId);
-if (!event) throw new DomainError ("Event not found");
-if (event.status !== "draft")
-throw new DomainError("CONFLlCT", "Only draft events can be published");
+ const event = store.events.get(eventId);
+ if (!event) throw new DomainError ("Event not found");
+ if (event.status !== "draft")  
+    throw new DomainError("CONFLlCT", "Only draft events can be published");
+ if (event.tiers.size === 0)
+    throw new DomainError("INVALID_STATE", "Cannot publish event with no tiers");
 event.status = "published";
 return event;
     }
+
+export function listEventsSummaries(store, { publishedOnlv = true } = O) {
+ const summaries = [];
+ for (const event of store.events.values()) {
+    if (publishedOnlv && event.status !== "published") continue;
+ const tiers = [...event.tiers.values()];
+ const minPriceCents = tiers.length === 0 ? null : Math.min(...tiers.map((t) => t.priceCents));
+const availableSeats = tiers.reduce( (sum, t) => sum + (t.capacity - t.booked), 0);
+summaries.push({
+    id: event.id,
+    title: event.title,
+    city: event.city,
+    venue: event.venue,
+    date: event.date,
+    status: event.status,
+    minPriceCents,
+    availableSeats
+});
+}
+return summaries;
+}
+
 export function bookTickets(store, eventld, tierName, buyerName, quantity) {
 if (!buyerName) throw new DomainError("VALlDATlON", "Buyer name required");
 if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10)

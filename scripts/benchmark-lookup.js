@@ -1,11 +1,12 @@
+
 const map = new Map();
 const arr = [];
 for (let i = 0; i < 50000; i++) {
-const b = { reference: "BK-" + i };
+const b = { reference: "BK" + i };
 map.set(b.reference, b);
 arr.push(b);
 }
-const target = "BK-49999";
+const target = "BK49999";
 
 console.time("Map.get 0(1 )");
 map.get(target);

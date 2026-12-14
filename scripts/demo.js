@@ -1,4 +1,11 @@
-import { createStore, createEvent, addTier, publishEvent, bookTickets, joinWaitlist} from "../src/domain/inventory.js"; 
+import {
+    createStore, 
+    createEvent, 
+    addTier, 
+    publishEvent, 
+    bookTickets, 
+    joinWaitlist } from "../src/domain/inventory.js"; 
+
 const store = createStore();
 const el = createEvent(store, { title: "Lagos Tech Fest", city: "Lagos", venue: "Landmark",date: "2026-12-20" });
 addTier(store, el .id, { name: "General", priceCents: 5000, capacity: 1 });
