@@ -59,6 +59,14 @@ event.status = "published";
 return event;
     }
 
+export function unpublishEvent(store, eventld) {
+const event = store.events.get(eventld);
+    if (!event) throw new DomainError("NOT_FOUND", "Event not found");
+if (event.status !== "published") throw new DomainError("CONFLlCT", "Only published events can be unpublished");
+event.status = "draft";
+return event;
+}
+
 export function listEventsSummaries(store, { publishedOnly = true} = {}) {
  const summaries = [];
  for (const event of store.events.values()) {
