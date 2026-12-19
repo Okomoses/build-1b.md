@@ -15,5 +15,6 @@ BUG-002: Service filenames differ from spec
 • Symptom: eventServices.js / bookingServices.js, spec says
 eventService.js / bookingService.js (singular)
 • Cause: created with plural names
-• Fix: pending, check imports first
-• Status: opencls
+• Fix: git mv both files to singular name, updated imports
+in src/server.js. npm test 21/21 pass, commit 91cbadd.
+• Status: fixed 2026-12-19

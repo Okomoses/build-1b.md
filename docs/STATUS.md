@@ -13,10 +13,8 @@ Builds
 
 Build 4 checklist
 e src/repositories/memory.js
-src/services/eventServices.js (name
-differs from spec, see BUGS-002)
-e src/services/bookingServices.js (name
-differs from spec, see BUGS-002)
+src/services/eventService.js
+e src/services/bookingService.js
 e src/lib/mockPaymentGateway.js
 • [?] Routes: POST events, POST tiers,
 publish, GET events,
@@ -25,7 +23,8 @@ verified one by one)
 O
 docs/api-examples.md
 O
-API tests in npm test
+Tests baseline 2026-12-19:
+21 pass, 0 fail (Build 2 -3 only, no )
 
 Next step
 Verify each Build 4 route, then write
