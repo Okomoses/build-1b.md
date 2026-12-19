@@ -1,8 +1,8 @@
 import { createApp } from "./http/app.js";
 import { config } from "./config.js";
 import { createMemoryRepository} from "./repositories/memory.js";
-import { createEventService } from "./services/eventServices.js";
-import { createBookingService } from "./services/bookingServices.js";
+import { createEventService } from "./services/eventService.js";
+import { createBookingService } from "./services/bookingService.js";
 import { createMockPaymentGateway } from "./lib/mockPaymentGateway.js";
 const repo = createMemoryRepository();
 const gateway = createMockPaymentGateway();
