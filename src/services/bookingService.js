@@ -37,11 +37,7 @@ throw conflict("INVALID_STATE", "Event is not published");
     }
 const tier = await repo.getTier(tierId);
 if (!tier || tier.eventId !== eventId) throw notFound("Ticket tier not found");
-if (tier.booked + quantity > tier.capacity) {
-    throw conflict("SOLD_OUT", "not enough tickets available");
-}
-tier.booked += quantity;
-await repo.updateTier(tier);
+if (!(await repo.reserveSeats(tierId, quantity))) throw conflict("SOLD_OUT", "not enough tickets available");
 const booking = {
 id: newId(),
 reference: newReference(),
@@ -92,11 +88,7 @@ if (!canTransition(booking.status, "cancelled")) {
 throw conflict("INVALID_STATE", `Cannot cancel a ${booking.status} booking`);
 }
 
-const tier = await repo.getTier(booking.tierId);
-if (tier) {
-tier.booked = Math.max(0, tier.booked - booking.quantity);
-await repo.updateTier(tier);
-}
+await repo.releaseSeats(booking.tierId, booking.quantity);
 
 booking.status = "cancelled";
 booking.cancelledAt = new Date().toISOString();
@@ -118,3 +110,5 @@ return all.filter((b) => b.userId === user);
         },
     };
 }
+
+

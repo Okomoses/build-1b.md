@@ -15,3 +15,4 @@ ai-log" but contains only src files.
 were created.
 • Fix: created STATUS.md, BUGS.md,
 ai-loa.md for real.
+Build 5: oversell reproduced 50/50 for 1 seat (lost updates, CHECK never fired), fixed with atomic UPDATE ... AND sold + ? <= capacity, demo now 1 succeeded / 49 SOLD_OUT. Notes: column sold mapped to booked; users table id-only, insert-or-ignore on booking; cancelledAt is returned but not persisted (pre-existing, out of Build 5 scope).

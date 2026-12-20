@@ -23,6 +23,15 @@ async listTiersByEvent(eventId) {
     },
 async updateTier(tier) { tiers.set(tier.id, tier); return tier; 
     },
+async reserveSeats(tierId, qty) {
+    const t = tiers.get(tierId);
+    if (!t || t.booked + qty > t.capacity) return false;
+    t.booked += qty; return true;
+    },
+async releaseSeats(tierId, qty) {
+    const t = tiers.get(tierId);
+    if (t) t.booked = Math.max(0, t.booked - qty);
+    },
 async insertBooking(booking) {
     bookingsByRef.set(booking.reference, booking); 
     return booking;
@@ -38,3 +47,4 @@ async listBookings() { return [...bookingsByRef.values()];
         },
     };
 }
+

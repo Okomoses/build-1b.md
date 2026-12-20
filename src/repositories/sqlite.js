@@ -24,6 +24,13 @@ export function createSqliteRepository(db) {
       db.prepare("UPDATE ticket_tiers SET sold = ? WHERE id = ?").run(t.booked, t.id);
       return t;
     },
+    async reserveSeats(tierId, qty) {
+      const r = db.prepare("UPDATE ticket_tiers SET sold = sold + ? WHERE id = ? AND sold + ? <= capacity").run(qty, tierId, qty);
+      return r.changes > 0;
+    },
+    async releaseSeats(tierId, qty) {
+      db.prepare("UPDATE ticket_tiers SET sold = MAX(0, sold - ?) WHERE id = ?").run(qty, tierId);
+    },
     async insertBooking(b) {
       db.prepare("INSERT OR IGNORE INTO users VALUES (?)").run(b.userId);
       db.prepare("INSERT INTO bookings VALUES (?,?,?,?,?,?,?,?,?,?)")
@@ -41,3 +48,7 @@ export function createSqliteRepository(db) {
     async listBookings() { return db.prepare("SELECT * FROM bookings").all().map(toBooking); },
   };
 }
+
+
+
+
