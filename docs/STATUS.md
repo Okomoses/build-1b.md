@@ -1,31 +1,24 @@
-
-Status
-Updated:2026-12-19
+# Status
+Updated: 2026-12-20
 Branch: build-4
-Current build: Build 4 (Working REST API, in
-memory)
+Current build: Build 4 (Working REST API, in memory)
 
-Builds
-• Build 1: done
-• Build 2: done
-• Build 3: done
-• Build 4: in progress
+## Builds
+- Build 1: done
+- Build 2: done
+- Build 3: done
+- Build 4: done
 
-Build 4 checklist
-e src/repositories/memory.js
-src/services/eventService.js
-e src/services/bookingService.js
-e src/lib/mockPaymentGateway.js
-• [?] Routes: POST events, POST tiers,
-publish, GET events,
-POST bookings, pay, cancel (not yet
-verified one by one)
-O
-docs/api-examples.md
-O
-Tests baseline 2026-12-19:
-21 pass, 0 fail (Build 2 -3 only, no )
+## Build 4 checklist
+- [x] src/repositories/memory.js
+- [x] src/services/eventService.js
+- [x] src/services/bookingService.js
+- [x] src/lib/mockPaymentGateway.js
+- [x] Routes verified one by one (test/api-routes.test.js)
+- [x] docs/api-examples.md
+- [x] API tests
 
-Next step
-Verify each Build 4 route, then write
-api-examples.md and API tests.
+Tests baseline 2026-12-20: 23 pass, 0 fail
+
+## Next step
+Decide Build 5 scope.

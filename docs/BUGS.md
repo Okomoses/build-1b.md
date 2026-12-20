@@ -18,3 +18,5 @@ eventService.js / bookingService.js (singular)
 • Fix: git mv both files to singular name, updated imports
 in src/server.js. npm test 21/21 pass, commit 91cbadd.
 • Status: fixed 2026-12-19
+
+BUG-001 update 2026-12-20: cause was wrong field name (startsAt vs date) plus identifier typos. Fixed, verified by test/api-routes.test.js. Status: fixed.
