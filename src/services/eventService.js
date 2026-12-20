@@ -55,7 +55,7 @@ return {
                 throw conflict("INVALID_STATE", "Tiers can only be added to a draft event");
             }
         const tier = {
-            id: `tier_${randomUUID}`, eventId,
+            id: `tier_${randomUUID()}`, eventId,
             name: requireString(input.name, "name", 100),
             priceCents: requireInt(input.priceCents, "priceCents", 0),
             capacity: requireInt(input.capacity, "capacity", 1),
