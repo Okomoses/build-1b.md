@@ -68,11 +68,11 @@ return {
     async publish(eventId) {
         const event = await mustGetEvent(eventId);
             if (event.status === "published") {
-                throw conflict("lNVALID_STATE", "Event is already published");
+                throw conflict("INVALID_STATE", "Event is already published");
             }
         const tiers = await repo.listTiersByEvent(eventId);
             if (tiers.length === 0) {
-                throw conflict("lNVALID_STATE", "Add at least one ticket tier before publishing");
+                throw conflict("INVALID_STATE", "Add at least one ticket tier before publishing");
             }
         event.status = "published";
         await repo.updateEvent(event);
@@ -81,7 +81,7 @@ return {
     async unpublish(eventId) {
         const event = await mustGetEvent(eventId);
             if (event.status !== "published") { 
-                throw conflict("lNVALID_STATE", "Only a published event can be unpublished");
+                throw conflict("INVALID_STATE", "Only a published event can be unpublished");
             }
         event.status = "draft";
         await repo.updateEvent(event);
