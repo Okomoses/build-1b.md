@@ -15,7 +15,7 @@ const  MIME = {
 
 function sendJson(res, status, data) {
 const body = JSON.stringify(data);
-res.writeHead(status, { "content-type": "application/ison: charset=utf-8" });
+res.writeHead(status, { "content-type": "application/json; charset=utf-8" });
 res.end(body);
 }
 

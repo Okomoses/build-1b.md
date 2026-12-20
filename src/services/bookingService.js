@@ -33,7 +33,7 @@ throw validation("quantity must be an integer between 1 and 100");
 const event = await repo.getEvent(eventId);
 if (!event) throw notFound("Event not found");
 if (event.status !== "published") {
-throw ("Event is not published");
+throw conflict("INVALID_STATE", "Event is not published");
     }
 const tier = await repo.getTier(tierId);
 if (!tier || tier.eventId !== eventId) throw notFound("Ticket tier not found");
@@ -89,7 +89,7 @@ const booking = await mustGetBooking(reference);
 mustOwn(booking, user);
 
 if (!canTransition(booking.status, "cancelled")) {
-throw conflict("lNVALlD_STATE", `Cannot cancel a ${booking.status} booking`);
+throw conflict("INVALID_STATE", `Cannot cancel a ${booking.status} booking`);
 }
 
 const tier = await repo.getTier(booking.tierId);
