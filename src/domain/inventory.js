@@ -32,8 +32,8 @@ store.events.set(event.id, event);
 return event;
 }
 
-export function addTier(store, eventld, name, priceCents, capacity ) {
-const event = store.events.get(eventld);
+export function addTier(store, eventId, name, priceCents, capacity ) {
+const event = store.events.get(eventId);
 if (!event) throw new DomainError("NOT_FOUND", "Event not found");
 
 if (!name || typeof name !== "string" || !name.trim())
@@ -59,8 +59,8 @@ event.status = "published";
 return event;
     }
 
-export function unpublishEvent(store, eventld) {
-const event = store.events.get(eventld);
+export function unpublishEvent(store, eventId) {
+const event = store.events.get(eventId);
     if (!event) throw new DomainError("NOT_FOUND", "Event not found");
 if (event.status !== "published") throw new DomainError("CONFLlCT", "Only published events can be unpublished");
 event.status = "draft";
@@ -88,11 +88,11 @@ summaries.push({
 return summaries;
 }
 
-export function bookTickets(store, eventld, tierName, buyerName, quantity) {
+export function bookTickets(store, eventId, tierName, buyerName, quantity) {
 if (!buyerName) throw new DomainError("VALlDATlON", "Buyer name required");
 if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10)
 throw new DomainError("VALIDATION", "Quantity must be 1 to 10");
-const event = store.events.get(eventld);
+const event = store.events.get(eventId);
 if (!event) throw new DomainError("NOT_FOUND", "Event not found");
 const tier = event.tiers.get(tierName);
 if (!tier) throw new DomainError("NOT_FOUND", "Tier not found");
@@ -106,7 +106,7 @@ tier.sold += quantity;
 const booking = { 
     id: newId(),
     reference: newReference(), 
-    eventld, tierName, buyerName, quantity,
+    eventId, tierName, buyerName, quantity,
 totalCents: tier.priceCents * quantity,
 status: "confirmed", 
 }
@@ -121,8 +121,8 @@ return booking;
 }
 
 
-export function joinWaitlist(store, eventld, tierName, buyerName, quantity) {
-const key = eventld + " "+ tierName;
+export function joinWaitlist(store, eventId, tierName, buyerName, quantity) {
+const key = eventId + " "+ tierName;
 if (!store.waitlists.has(key)) store.waitlists.set(key, new waitlistQueue());
 const queue = store.waitlists.get(key);
 const entry = { buyerName, quantity, ioinedAt: Date.now() };
@@ -135,11 +135,11 @@ const booking = findBookingByReference(store, reference);
 if (booking.status === "cancelled") throw new DomainError("VALlDATlON", "Already cancelled");
 if (booking.status === "refunded") throw new DomainError("VALlDATlON", "Already refunded");
 booking.status = "cancelled"; 
-const event = store.events.get(booking.eventld);
+const event = store.events.get(booking.eventId);
 const tier = event.tiers.get(booking.tierName);
 tier.booked -= booking.quantity;
 tier.sold -= booking.quantity;
-const key = booking.eventld + " " + booking.tierName;
+const key = booking.eventId + " " + booking.tierName;
 const queue = store.waitlists.get(key);
 let promoted = null;
 if (queue && !queue.isEmpty()) {promoted = queue.dequeue(); }

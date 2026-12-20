@@ -5,12 +5,12 @@ createMockPaymentGateway() {
 const charges = [];
 return {
 charges,
-async charge({ amountCents, pavmentToken}) {
-    if (!Number.islnteger(amountCents) || amountCents < 0) {
+async charge({ amountCents, paymentToken}) {
+    if (!Number.isInteger(amountCents) || amountCents < 0) {
 return { ok: false, code:
 "PAYMENT_DECLINED", message: "Invalid amount"};
     }
-    if (pavmentToken === "tok_decline") {
+    if (paymentToken === "tok_decline") {
 return { ok: false, code: "PAYMENT_DECLINED", message: "Card declined" };
     }
 const charge = {

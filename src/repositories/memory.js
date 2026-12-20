@@ -23,7 +23,7 @@ async listTiersByEvent(eventId) {
     },
 async updateTier(tier) { tiers.set(tier.id, tier); return tier; 
     },
-async insertBookinq(booking) {
+async insertBooking(booking) {
     bookingsByRef.set(booking.reference, booking); 
     return booking;
     },
