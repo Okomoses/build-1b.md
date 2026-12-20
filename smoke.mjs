@@ -2,7 +2,7 @@ const base = "http://localhost:3000";
 async function post(path, body) {
 const res = await fetch(base + path, {
 method: "POST",
-headers: { "content-type": "application/ison", "x-user-id": "usr_smoke" },
+headers: { "content-type": "application/json", "x-user-id": "usr_smoke" },
 body: body ? JSON.stringify(body) : undefined,
 });
 const data = await res.json();

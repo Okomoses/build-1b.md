@@ -97,7 +97,7 @@ const bookings = await bookingService.listBookings(userId(req));
 return sendJson(res, 200, { bookings });
 });
 
-router.post("/api/booking/:reference", async (req, res) => {
+router.get("/api/bookings/:reference", async (req, res) => {
 const booking = await bookingService.getBooking(userId(req), req.params.reference);
 return sendJson(res, 200, booking);
 });
