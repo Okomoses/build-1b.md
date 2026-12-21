@@ -1,0 +1,6 @@
+body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 44rem; padding: 0 1rem; }
+form, article { display: grid; gap: 0.5rem; margin-bottom: 1.5rem; }
+li { margin-bottom: 1rem; }
+button { padding: 0.5rem 1rem; width: fit-content; }
+button:disabled { opacity: 0.5; }
+[role="alert"] { color: #b00020; }

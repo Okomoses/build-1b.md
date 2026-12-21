@@ -20,7 +20,7 @@ return value;
 export function createEventService(repo) {
     async function mustGetEvent(id) {
         const event = await repo.getEvent(id);
-        if (!event) throw notFound("Event notfound");
+        if (!event) throw notFound("Event not found");
 return event;
     }
 

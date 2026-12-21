@@ -46,6 +46,7 @@ totalCents: tier.priceCents * quantity,
 status: "pending",
 chargeId: null,
 createdAt: new Date().toISOString(),
+ expiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
 };
 await repo.insertBooking(booking);
 return booking;
@@ -55,7 +56,13 @@ const user = requireUser(userId);
 const booking = await mustGetBooking(reference);
 mustOwn(booking, user);
 
-if (!canTransition(booking.status,  "paid")) {
+if (booking.status === "pending" && Date.parse(booking.expiresAt) <= Date.now()) {
+await repo.releaseSeats(booking.tierId, booking.quantity);
+booking.status = "cancelled";
+booking.cancelledAt = new Date().toISOString();
+await repo.updateBooking(booking);
+throw conflict("EXPIRED", "Booking hold has expired");
+}if (!canTransition(booking.status,  "paid")) {
 throw conflict("INVALID_STATE", `Cannot pay a ${booking.status} booking`);
 }
 
@@ -110,5 +117,6 @@ return all.filter((b) => b.userId === user);
         },
     };
 }
+
 
 

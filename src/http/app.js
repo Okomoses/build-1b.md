@@ -33,7 +33,7 @@ async function parseBody(req) {
 
 async function serveStatic(req, res, pathname) {
 const publicDir = path.join(process.cwd(),"public");
-const rel = pathname === "/" ? "index.html" : pathname.slice(l);
+const rel = pathname === "/" ? "index.html" : pathname.slice(1);
 const filePath = path.join(publicDir, rel);
 if (!filePath.startsWith(publicDir)) {
 return sendError(res, 403, "FORBIDDEN", "Forbidden");
@@ -138,3 +138,4 @@ return sendError(res, status, code, err.message || "Internal error");
     });
 return server;
 }
+
