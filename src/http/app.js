@@ -2,6 +2,8 @@ import http from "node:http";
 import fs from "node:fs/promises";
 import path from "node:path";
 import {Router} from "./router.js";
+import { verifyToken } from "../lib/token.js";
+import { AppError } from "../lib/errors.js";
 
 const  MIME = {
 ".html": "text/html; charset=utf-8",
@@ -49,9 +51,17 @@ return sendError(res, 404, "NOT_FOUND", "Not found");
     }
 }
 
+function authUser(req) {
+const header = req.headers["authorization"] || "";
+const [scheme, token] = header.split(" ");
+if (scheme !== "Bearer" || !token) {
+throw new AppError(401, "UNAUTHENTICATED", "Bearer token is required");
+}
+return verifyToken(token);
+}
 export function createApp({ eventService, bookingService, authService } = {}) {
 const router = new Router();
-const userId = (req) => req.headers["x-user-id"];
+const userId = (req) => authUser(req).sub;
 
 router.get("/health", async (req, res) => {
 return sendJson(res, 200, { status: "ok" });
