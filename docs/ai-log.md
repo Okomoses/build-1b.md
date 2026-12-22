@@ -50,3 +50,5 @@ Build 9, 2026-12-22:
 - Fix: moved the function to top level by extracting the block, verified line numbers with Select-String. Lesson: anchor edits on unique context, and syntax checks do not prove scope.
 - Wrong: tests passed locally only because TOKEN_SECRET was set in the terminal; in a clean shell 2 tests failed. Would have failed first CI run.
 - Fix: test files set their own throwaway secrets.
+- Wrong: first CI run failed in 16s with MODULE_NOT_FOUND, 0 tests run. "node --test test/" works on Windows but Linux Node treats test/ as a module path.
+- Fix: test script is now plain "node --test" with auto-discovery. Lesson: green locally on Windows proves nothing about Linux paths; CI earned its keep on day one.
