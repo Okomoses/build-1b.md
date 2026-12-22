@@ -59,7 +59,7 @@ throw new AppError(401, "UNAUTHENTICATED", "Bearer token is required");
 }
 return verifyToken(token);
 }
-export function createApp({ eventService, bookingService, authService } = {}) {
+export function createApp({ eventService, bookingService, authService, waitlistService } = {}) {
 const router = new Router();
 const userId = (req) => authUser(req).sub;
 const organizerId = (req) => { const u = authUser(req); if (u.role !== "organizer") throw new AppError(403, "FORBIDDEN", "Organizer role is required"); return u.sub; };
@@ -132,6 +132,22 @@ return sendJson(res, 200, booking);
 router.post("/api/bookings/:reference/cancel", async (req, res) => {
 const booking = await bookingService.cancelBooking(userId(req), req.params.reference);
 return sendJson(res, 200, booking);
+});
+
+router.get("/api/bookings/:reference/cancel-preview", async (req, res) => {
+return sendJson(res, 200, await bookingService.previewCancel(userId(req), req.params.reference));
+});
+
+router.post("/api/waitlist", async (req, res) => {
+return sendJson(res, 201, await waitlistService.join(userId(req), req.body));
+});
+
+router.get("/api/waitlist", async (req, res) => {
+return sendJson(res, 200, { entries: await waitlistService.listMine(userId(req)) });
+});
+
+router.post("/api/waitlist/:id/accept", async (req, res) => {
+return sendJson(res, 201, await waitlistService.accept(userId(req), req.params.id));
 });
 
 const server = http.createServer(async (req, res) => {

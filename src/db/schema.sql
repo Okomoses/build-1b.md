@@ -35,5 +35,18 @@ CREATE TABLE IF NOT EXISTS bookings (
   status TEXT NOT NULL,
   charge_id TEXT,
   created_at TEXT NOT NULL,
-  paid_at TEXT
+  paid_at TEXT,
+  expires_at TEXT,
+  cancelled_at TEXT,
+  refund_cents INTEGER
+);
+CREATE TABLE IF NOT EXISTS waitlist_entries (
+  id TEXT PRIMARY KEY,
+  tier_id TEXT NOT NULL REFERENCES ticket_tiers(id),
+  user_id TEXT NOT NULL REFERENCES users(id),
+  quantity INTEGER NOT NULL DEFAULT 1 CHECK (quantity >= 1),
+  status TEXT NOT NULL CHECK (status IN ('waiting','offered','accepted','expired')),
+  created_at TEXT NOT NULL,
+  offer_expires_at TEXT,
+  booking_reference TEXT
 );

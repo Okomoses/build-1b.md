@@ -8,6 +8,9 @@ const MIGRATIONS = [
   ["users", "created_at", "ALTER TABLE users ADD COLUMN created_at TEXT"],
   ["events", "organizer_id", "ALTER TABLE events ADD COLUMN organizer_id TEXT REFERENCES users(id)"],
   ["bookings", "user_id", "ALTER TABLE bookings ADD COLUMN user_id TEXT REFERENCES users(id)"],
+  ["bookings", "expires_at", "ALTER TABLE bookings ADD COLUMN expires_at TEXT"],
+  ["bookings", "cancelled_at", "ALTER TABLE bookings ADD COLUMN cancelled_at TEXT"],
+  ["bookings", "refund_cents", "ALTER TABLE bookings ADD COLUMN refund_cents INTEGER"],
 ];
 
 function migrate(db) {

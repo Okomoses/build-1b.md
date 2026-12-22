@@ -28,3 +28,7 @@ export const createEvent = (body) => req("/api/events", { method: "POST", body: 
 export const addTier = (id, body) => req("/api/events/" + encodeURIComponent(id) + "/tiers", { method: "POST", body: JSON.stringify(body) });
 export const publishEvent = (id) => req("/api/events/" + encodeURIComponent(id) + "/publish", { method: "POST", body: "{}" });
 export const unpublishEvent = (id) => req("/api/events/" + encodeURIComponent(id) + "/unpublish", { method: "POST", body: "{}" });
+export const cancelPreview = (reference) => req("/api/bookings/" + encodeURIComponent(reference) + "/cancel-preview");
+export const joinWaitlist = (body) => req("/api/waitlist", { method: "POST", body: JSON.stringify(body) });
+export const listWaitlist = () => req("/api/waitlist");
+export const acceptOffer = (id) => req("/api/waitlist/" + encodeURIComponent(id) + "/accept", { method: "POST", body: "{}" });

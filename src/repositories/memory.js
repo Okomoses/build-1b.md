@@ -3,6 +3,7 @@ const events = new Map();
 const tiers = new Map();
 const bookingsByRef = new Map();
 const usersById = new Map();
+const waitlistById = new Map();
 return {
 async insertUser(user) { usersById.set(user.id, user); return user; },
 async getUserByEmail(email) { return [...usersById.values()].find((u) => u.email === email) ?? null; },
@@ -47,8 +48,22 @@ async updateBooking(booking){
     bookingsByRef.set(booking.reference, booking); 
     return booking; 
     },
-async listBookings() { return [...bookingsByRef.values()]; 
-        },
+async listBookings() { return [...bookingsByRef.values()]; },
+async transitionBooking(reference, fromStatus, patch) {
+    const b = bookingsByRef.get(reference);
+    if (!b || b.status !== fromStatus) return null;
+    Object.assign(b, patch); return b;
+    },
+async insertWaitlist(entry) { waitlistById.set(entry.id, entry); return entry; },
+async getWaitlist(id) { return waitlistById.get(id) ?? null; },
+async listWaitlistByTier(tierId) { return [...waitlistById.values()].filter((w) => w.tierId === tierId); },
+async listWaitlistByUser(userId) { return [...waitlistById.values()].filter((w) => w.userId === userId); },
+async listWaitlist() { return [...waitlistById.values()]; },
+async transitionWaitlist(id, fromStatus, patch) {
+    const w = waitlistById.get(id);
+    if (!w || w.status !== fromStatus) return null;
+    Object.assign(w, patch); return w;
+    },
     };
 }
 

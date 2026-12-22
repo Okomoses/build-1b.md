@@ -1,4 +1,4 @@
-import { getEvent, createBooking, pay } from "../api.js";
+import { getEvent, createBooking, pay, joinWaitlist } from "../api.js";
 import { el, formatPrice } from "../ui.js";
 const id = new URLSearchParams(location.search).get("id");
 const tiersBox = document.querySelector("#tiers");
@@ -10,12 +10,18 @@ function tierCard(event, tier) {
   const max = Math.min(10, tier.available);
   const qtyId = "qty-" + tier.id;
   const qty = el("input", { id: qtyId, type: "number", min: "1", max: String(max), value: "1" });
-  const btn = el("button", { type: "button", text: soldOut ? "Sold out" : "Book" });
-  if (soldOut) { btn.disabled = true; qty.disabled = true; }
+  const btn = el("button", { type: "button", text: soldOut ? "Join waitlist" : "Book" });
+  if (soldOut) qty.disabled = true;
   btn.addEventListener("click", async () => {
     const quantity = Math.max(1, Math.min(max, Number(qty.value) || 1));
     qty.value = String(quantity);
     try {
+      if (soldOut) {
+        await joinWaitlist({ tierId: tier.id, quantity: 1 });
+        status.textContent = "You are on the waitlist. Watch My tickets for an offer.";
+        btn.disabled = true;
+        return;
+      }
       const booking = await createBooking({ eventId: event.id, tierId: tier.id, quantity });
       showCheckout(booking);
     } catch (err) { status.textContent = err.message; }

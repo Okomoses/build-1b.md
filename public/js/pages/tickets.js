@@ -1,15 +1,19 @@
-﻿import { listBookings, cancelBooking, pay, getToken } from "../api.js";
+﻿import { listBookings, cancelBooking, cancelPreview, pay, getToken, listWaitlist, acceptOffer } from "../api.js";
 import { el, formatPrice } from "../ui.js";
 const status = document.querySelector("#status");
 const list = document.querySelector("#bookings");
+const waitlistBox = document.querySelector("#waitlist");
+let timers = [];
 
 async function load() {
   if (!getToken()) { location.href = "/login.html"; return; }
-  status.textContent = "Loading...";
+  timers.forEach(clearInterval); timers = [];
   try {
-    const { bookings } = await listBookings();
+    const [{ bookings }, { entries }] = await Promise.all([listBookings(), listWaitlist()]);
     status.textContent = bookings.length ? "" : "No tickets yet. Browse events to book.";
     list.replaceChildren(...bookings.map(card));
+    const active = entries.filter((e) => ["waiting", "offered"].includes(e.status));
+    waitlistBox.replaceChildren(...(active.length ? active.map(waitCard) : [el("li", {}, [el("p", { text: "Not on any waitlist." })])]));
   } catch (err) {
     status.textContent = err.status === 401 ? "Session expired, please log in again." : err.message;
   }
@@ -19,18 +23,59 @@ function card(b) {
     el("h2", { text: b.reference }),
     el("p", { text: b.quantity + " ticket(s), " + formatPrice(b.totalCents) + ", " + b.status }),
   ];
+  if (b.refundCents) kids.push(el("p", { text: "Refunded " + formatPrice(b.refundCents) }));
   if (b.status === "pending") {
     const payBtn = el("button", { type: "button", text: "Pay (mock card)" });
     payBtn.addEventListener("click", async () => {
       try { await pay(b.reference, { paymentToken: "tok_ok" }); load(); }
       catch (err) { status.textContent = err.message; }
     });
-    const cancelBtn = el("button", { type: "button", text: "Cancel" });
+    kids.push(payBtn);
+  }
+  if (["pending", "paid"].includes(b.status)) {
+    const note = el("p", { role: "status" });
+    const cancelBtn = el("button", { type: "button", text: "Cancel booking" });
+    let confirmed = false;
     cancelBtn.addEventListener("click", async () => {
-      try { await cancelBooking(b.reference); load(); }
-      catch (err) { status.textContent = err.message; }
+      try {
+        if (!confirmed) {
+          const preview = await cancelPreview(b.reference);
+          note.textContent = preview.refundCents > 0
+            ? "You will be refunded " + formatPrice(preview.refundCents) + " (" + preview.percent + "%). Click again to confirm."
+            : "No refund for this booking. Click again to confirm cancel.";
+          cancelBtn.textContent = "Confirm cancel";
+          confirmed = true;
+          return;
+        }
+        await cancelBooking(b.reference);
+        load();
+      } catch (err) { status.textContent = err.message; }
     });
-    kids.push(payBtn, cancelBtn);
+    kids.push(note, cancelBtn);
+  }
+  return el("li", {}, [el("article", {}, kids)]);
+}
+function waitCard(entry) {
+  const kids = [el("h3", { text: "Waitlist: " + entry.status }), el("p", { text: entry.quantity + " ticket(s)" })];
+  if (entry.status === "offered") {
+    const countdown = el("p", { role: "timer" });
+    const tick = () => {
+      const left = Math.max(0, Date.parse(entry.offerExpiresAt) - Date.now());
+      const s = Math.floor(left / 1000);
+      countdown.textContent = "Offer expires in " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+      if (left <= 0) load();
+    };
+    tick();
+    timers.push(setInterval(tick, 1000));
+    const acceptBtn = el("button", { type: "button", text: "Accept offer" });
+    acceptBtn.addEventListener("click", async () => {
+      try {
+        const booking = await acceptOffer(entry.id);
+        status.textContent = "Offer accepted. Pay booking " + booking.reference + " before its hold expires.";
+        load();
+      } catch (err) { status.textContent = err.message; load(); }
+    });
+    kids.push(countdown, acceptBtn);
   }
   return el("li", {}, [el("article", {}, kids)]);
 }
