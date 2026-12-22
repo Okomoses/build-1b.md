@@ -1,6 +1,10 @@
-PRAGMA foreign_keys = ON;
+﻿PRAGMA foreign_keys = ON;
 CREATE TABLE IF NOT EXISTS users (
-  id TEXT PRIMARY KEY
+  id TEXT PRIMARY KEY,
+  email TEXT UNIQUE,
+  password_hash TEXT,
+  role TEXT CHECK (role IN ('attendee','organizer','staff')),
+  created_at TEXT
 );
 CREATE TABLE IF NOT EXISTS events (
   id TEXT PRIMARY KEY,
@@ -9,6 +13,7 @@ CREATE TABLE IF NOT EXISTS events (
   venue TEXT NOT NULL,
   date TEXT NOT NULL,
   status TEXT NOT NULL CHECK (status IN ('draft','published')),
+  organizer_id TEXT REFERENCES users(id),
   created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS ticket_tiers (
