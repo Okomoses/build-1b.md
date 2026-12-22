@@ -49,7 +49,7 @@ return sendError(res, 404, "NOT_FOUND", "Not found");
     }
 }
 
-export function createApp({ eventService, bookingService } = {}) {
+export function createApp({ eventService, bookingService, authService } = {}) {
 const router = new Router();
 const userId = (req) => req.headers["x-user-id"];
 
@@ -57,6 +57,14 @@ router.get("/health", async (req, res) => {
 return sendJson(res, 200, { status: "ok" });
 });
 
+router.post("/api/auth/register", async (req, res) => {
+const result = await authService.register(req.body);
+return sendJson(res, 201, result);
+});
+router.post("/api/auth/login", async (req, res) => {
+const result = await authService.login(req.body);
+return sendJson(res, 200, result);
+});
 router.post("/api/events", async (req, res) => {
 const event = await eventService.createEvent(req.body);
 return sendJson(res, 201, event);
