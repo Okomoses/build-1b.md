@@ -1,0 +1,28 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organizer</title>
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<header><a href="/">All events</a> <nav id="nav"></nav></header>
+<main>
+<h1>Organizer dashboard</h1>
+<p id="status" role="status">Loading...</p>
+<form id="create-form">
+  <h2>Create event</h2>
+  <label for="title">Title</label><input id="title" name="title" required>
+  <label for="city">City</label><input id="city" name="city" required>
+  <label for="venue">Venue</label><input id="venue" name="venue" required>
+  <label for="date">Date</label><input id="date" name="date" type="date" required>
+  <button type="submit">Create draft</button>
+</form>
+<h2>My events</h2>
+<ul id="events"></ul>
+</main>
+<script type="module" src="/js/pages/organizer.js"></script>
+<script type="module" src="/js/session.js"></script>
+</body>
+</html>

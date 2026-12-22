@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { validation, notFound, conflict } from "../lib/errors.js";
+import { validation, notFound, conflict, forbidden } from "../lib/errors.js";
 
 function requireString(value, field, max = 200) {
 
@@ -24,6 +24,12 @@ export function createEventService(repo) {
 return event;
     }
 
+    function mustOwnEvent(event, organizerId) {
+        if (organizerId !== null && event.organizerId !== organizerId) {
+            throw forbidden("This event belongs to another organizer");
+        }
+    }
+
     async function view(event) {
         const tiers = await repo.listTiersByEvent(event.id);
         return {
@@ -33,7 +39,7 @@ return event;
     }
 
 return {
-    async createEvent(input = {}) {
+    async createEvent(input = {}, organizerId = null) {
         const title = requireString(input.title, "title");
         const city = requireString(input.city,"city", 100);
         const venue = requireString(input.venue, "venue");
@@ -42,15 +48,16 @@ return {
 
         const event = {
             id: `evt_${randomUUID()}`, title, city, venue, date,
-            status: "draft",
+            status: "draft", organizerId,
             createdAt: new Date().toISOString(),
         };
     await repo.insertEvent(event);
     return view(event);
     },
 
-    async addTier(eventId, input = {}) {
+    async addTier(eventId, input = {}, organizerId = null) {
         const event = await mustGetEvent(eventId);
+        mustOwnEvent(event, organizerId);
             if (event.status !== "draft") {
                 throw conflict("INVALID_STATE", "Tiers can only be added to a draft event");
             }
@@ -65,8 +72,9 @@ return {
         return { ...tier, available: tier.capacity };
     },
 
-    async publish(eventId) {
+    async publish(eventId, organizerId = null) {
         const event = await mustGetEvent(eventId);
+        mustOwnEvent(event, organizerId);
             if (event.status === "published") {
                 throw conflict("INVALID_STATE", "Event is already published");
             }
@@ -78,14 +86,19 @@ return {
         await repo.updateEvent(event);
         return view(event);
     },
-    async unpublish(eventId) {
+    async unpublish(eventId, organizerId = null) {
         const event = await mustGetEvent(eventId);
+        mustOwnEvent(event, organizerId);
             if (event.status !== "published") { 
                 throw conflict("INVALID_STATE", "Only a published event can be unpublished");
             }
         event.status = "draft";
         await repo.updateEvent(event);
         return view(event);
+    },
+    async listMine(organizerId) {
+        const all = await repo.listEvents();
+        return Promise.all(all.filter((e) => e.organizerId === organizerId).map(view));
     },
     async getEvent(eventId) {
         return view(await mustGetEvent(eventId));

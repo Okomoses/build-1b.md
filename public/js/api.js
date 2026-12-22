@@ -18,5 +18,13 @@ export function listEvents({ q = "", city = "", maxPriceCents = null, sort = "da
 export const getEvent = (id) => req("/api/events/" + encodeURIComponent(id));
 export const createBooking = (body) => req("/api/bookings", { method: "POST", body: JSON.stringify(body) });
 export const pay = (reference, body) => req("/api/bookings/" + encodeURIComponent(reference) + "/pay", { method: "POST", body: JSON.stringify(body) });
-export const register = async (body) => saveAuth(await req("/api/auth/register", { method: "POST", body: JSON.stringify(body) }));
+export const register = async (body) => saveAuth(await req("/api/auth/signup", { method: "POST", body: JSON.stringify(body) }));
 export const login = async (body) => saveAuth(await req("/api/auth/login", { method: "POST", body: JSON.stringify(body) }));
+export const me = () => req("/api/auth/me");
+export const listBookings = () => req("/api/bookings");
+export const cancelBooking = (reference) => req("/api/bookings/" + encodeURIComponent(reference) + "/cancel", { method: "POST", body: "{}" });
+export const myEvents = () => req("/api/events/mine");
+export const createEvent = (body) => req("/api/events", { method: "POST", body: JSON.stringify(body) });
+export const addTier = (id, body) => req("/api/events/" + encodeURIComponent(id) + "/tiers", { method: "POST", body: JSON.stringify(body) });
+export const publishEvent = (id) => req("/api/events/" + encodeURIComponent(id) + "/publish", { method: "POST", body: "{}" });
+export const unpublishEvent = (id) => req("/api/events/" + encodeURIComponent(id) + "/unpublish", { method: "POST", body: "{}" });

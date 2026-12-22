@@ -62,11 +62,13 @@ return verifyToken(token);
 export function createApp({ eventService, bookingService, authService } = {}) {
 const router = new Router();
 const userId = (req) => authUser(req).sub;
+const organizerId = (req) => { const u = authUser(req); if (u.role !== "organizer") throw new AppError(403, "FORBIDDEN", "Organizer role is required"); return u.sub; };
 
 router.get("/health", async (req, res) => {
 return sendJson(res, 200, { status: "ok" });
 });
 
+router.post("/api/auth/signup", async (req, res) => { return sendJson(res, 201, await authService.register(req.body)); });
 router.post("/api/auth/register", async (req, res) => {
 const result = await authService.register(req.body);
 return sendJson(res, 201, result);
@@ -75,11 +77,13 @@ router.post("/api/auth/login", async (req, res) => {
 const result = await authService.login(req.body);
 return sendJson(res, 200, result);
 });
+router.get("/api/auth/me", async (req, res) => { return sendJson(res, 200, await authService.me(userId(req))); });
 router.post("/api/events", async (req, res) => {
-const event = await eventService.createEvent(req.body);
+const event = await eventService.createEvent(req.body, organizerId(req));
 return sendJson(res, 201, event);
 });
 
+router.get("/api/events/mine", async (req, res) => { return sendJson(res, 200, { events: await eventService.listMine(organizerId(req)) }); });
 router.get("/api/events", async (req, res) => {
 const events = await eventService.searchEvents(req.query);
 return sendJson(res, 200, { events });
@@ -91,17 +95,17 @@ return sendJson(res, 200, event);
 });
 
 router.post("/api/events/:id/tiers", async(req, res) => {
-const tier = await eventService.addTier(req.params.id, req.body);
+const tier = await eventService.addTier(req.params.id, req.body, organizerId(req));
 return sendJson(res, 201, tier);
 });
 
 router.post("/api/events/:id/publish", async (req, res) => {
-const event = await eventService.publish(req.params.id);
+const event = await eventService.publish(req.params.id, organizerId(req));
 return sendJson(res, 200, event);
 });
 
 router.post("/api/events/:id/unpublish", async (req, res) => {
-const event = await eventService.unpublish(req.params.id);
+const event = await eventService.unpublish(req.params.id, organizerId(req));
 return sendJson(res, 200, event);
 });
 

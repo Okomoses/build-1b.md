@@ -32,9 +32,12 @@ async function call(method, path, body) {
 test("api: every route responds", async () => {
   assert.equal((await call("GET", "/health")).status, 200);
   assert.equal((await call("GET", "/api/bookings")).status, 401);
-  const reg = await call("POST", "/api/auth/register", { email: "a@test.com", password: "password123" });
+  const reg = await call("POST", "/api/auth/signup", { email: "a@test.com", password: "password123", role: "organizer" });
   assert.equal(reg.status, 201);
   token = reg.data.token;
+  const me = await call("GET", "/api/auth/me");
+  assert.equal(me.status, 200);
+  assert.equal(me.data.user.role, "organizer");
 
   const event = await call("POST", "/api/events", {
     title: "T", city: "Lagos", venue: "V", date: "2027-03-15",

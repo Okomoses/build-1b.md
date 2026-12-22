@@ -14,11 +14,16 @@ export function createAuthService(repo) {
       const role = input.role ?? "attendee";
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw validation("A valid email is required");
       if (typeof password !== "string" || password.length < 8) throw validation("Password must be at least 8 characters");
-      if (!["attendee", "organizer"].includes(role)) throw validation("Role must be attendee or organizer");
+      if (!["attendee", "organizer", "staff"].includes(role)) throw validation("Role must be attendee, organizer or staff");
       if (await repo.getUserByEmail(email)) throw conflict("EMAIL_TAKEN", "Email is already registered");
       const user = { id: newId(), email, passwordHash: await hashPassword(password), role, createdAt: new Date().toISOString() };
       await repo.insertUser(user);
       return { user: publicUser(user), token: issueToken(user) };
+    },
+    async me(userId) {
+      const user = await repo.getUserById(userId);
+      if (!user) throw new AppError(401, "UNAUTHENTICATED", "Invalid or expired token");
+      return { user: publicUser(user) };
     },
     async login(input = {}) {
       const email = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";

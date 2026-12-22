@@ -1,4 +1,4 @@
-const toEvent = (r) => r && ({ id: r.id, title: r.title, city: r.city, venue: r.venue, date: r.date, status: r.status, createdAt: r.created_at });
+const toEvent = (r) => r && ({ id: r.id, title: r.title, city: r.city, venue: r.venue, date: r.date, status: r.status, organizerId: r.organizer_id ?? null, createdAt: r.created_at });
 const toTier = (r) => r && ({ id: r.id, eventId: r.event_id, name: r.name, priceCents: r.price_cents, capacity: r.capacity, booked: r.sold });
 const toBooking = (r) => r && ({ id: r.id, reference: r.reference, userId: r.user_id, tierId: r.tier_id, quantity: r.quantity, totalCents: r.total_cents, status: r.status, chargeId: r.charge_id ?? undefined, createdAt: r.created_at, paidAt: r.paid_at ?? undefined });
 
