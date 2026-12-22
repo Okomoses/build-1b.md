@@ -32,3 +32,4 @@ export const cancelPreview = (reference) => req("/api/bookings/" + encodeURIComp
 export const joinWaitlist = (body) => req("/api/waitlist", { method: "POST", body: JSON.stringify(body) });
 export const listWaitlist = () => req("/api/waitlist");
 export const acceptOffer = (id) => req("/api/waitlist/" + encodeURIComponent(id) + "/accept", { method: "POST", body: "{}" });
+export const checkIn = (body) => req("/api/checkin", { method: "POST", body: JSON.stringify(body) });

@@ -24,6 +24,7 @@ function card(b) {
     el("p", { text: b.quantity + " ticket(s), " + formatPrice(b.totalCents) + ", " + b.status }),
   ];
   if (b.refundCents) kids.push(el("p", { text: "Refunded " + formatPrice(b.refundCents) }));
+  if (b.ticketToken) kids.push(qrCard(b));
   if (b.status === "pending") {
     const payBtn = el("button", { type: "button", text: "Pay (mock card)" });
     payBtn.addEventListener("click", async () => {
@@ -78,5 +79,22 @@ function waitCard(entry) {
     kids.push(countdown, acceptBtn);
   }
   return el("li", {}, [el("article", {}, kids)]);
+}
+function qrCard(b) {
+  const qr = qrcode(0, "M");
+  qr.addData(b.ticketToken);
+  qr.make();
+  const count = qr.getModuleCount();
+  const scale = 6, margin = 4;
+  const size = (count + margin * 2) * scale;
+  const canvas = el("canvas", { width: String(size), height: String(size), role: "img", "aria-label": "QR code for booking " + b.reference });
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = "#000";
+  for (let r = 0; r < count; r++) for (let c = 0; c < count; c++) {
+    if (qr.isDark(r, c)) ctx.fillRect((c + margin) * scale, (r + margin) * scale, scale, scale);
+  }
+  const label = b.status === "checked_in" ? "Checked in at " + b.checkedInAt : "Show this code at the door";
+  return el("div", {}, [el("p", { text: label }), canvas, el("p", {}, [el("code", { text: b.ticketToken })])]);
 }
 load();

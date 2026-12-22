@@ -4,6 +4,9 @@ import path from "node:path";
 import {Router} from "./router.js";
 import { verifyToken } from "../lib/token.js";
 import { AppError } from "../lib/errors.js";
+import { applySecurityHeaders } from "./securityHeaders.js";
+import { createRateLimiter } from "../lib/rateLimit.js";
+import { signTicketToken } from "../lib/ticketToken.js";
 
 const  MIME = {
 ".html": "text/html; charset=utf-8",
@@ -59,10 +62,18 @@ throw new AppError(401, "UNAUTHENTICATED", "Bearer token is required");
 }
 return verifyToken(token);
 }
-export function createApp({ eventService, bookingService, authService, waitlistService } = {}) {
+export function createApp({ eventService, bookingService, authService, waitlistService, checkinService, loginLimiter = createRateLimiter({ max: 20 }), checkinLimiter = createRateLimiter({ max: 60 }) } = {}) {
 const router = new Router();
 const userId = (req) => authUser(req).sub;
 const organizerId = (req) => { const u = authUser(req); if (u.role !== "organizer") throw new AppError(403, "FORBIDDEN", "Organizer role is required"); return u.sub; };
+const staffId = (req) => { const u = authUser(req); if (u.role !== "staff") throw new AppError(403, "FORBIDDEN", "Staff role is required"); return u.sub; };
+const withTicket = (b) => b && ["paid", "checked_in"].includes(b.status) && process.env.TICKET_SECRET
+  ? { ...b, ticketToken: signTicketToken(b.reference) } : b;
+const limit = (limiter, req) => {
+  if (!limiter.allow(req.socket?.remoteAddress || "unknown")) {
+    throw new AppError(429, "RATE_LIMITED", "Too many attempts, try again shortly");
+  }
+};
 
 router.get("/health", async (req, res) => {
 return sendJson(res, 200, { status: "ok" });
@@ -74,6 +85,7 @@ const result = await authService.register(req.body);
 return sendJson(res, 201, result);
 });
 router.post("/api/auth/login", async (req, res) => {
+limit(loginLimiter, req);
 const result = await authService.login(req.body);
 return sendJson(res, 200, result);
 });
@@ -116,17 +128,17 @@ return sendJson(res, 201, booking);
 
 router.get("/api/bookings", async (req, res) => {
 const bookings = await bookingService.listBookings(userId(req));
-return sendJson(res, 200, { bookings });
+return sendJson(res, 200, { bookings: bookings.map(withTicket) });
 });
 
 router.get("/api/bookings/:reference", async (req, res) => {
 const booking = await bookingService.getBooking(userId(req), req.params.reference);
-return sendJson(res, 200, booking);
+return sendJson(res, 200, withTicket(booking));
 });
 
 router.post("/api/bookings/:reference/pay", async (req, res) => {
 const booking = await bookingService.payBooking(userId(req), req.params.reference, req.body);
-return sendJson(res, 200, booking);
+return sendJson(res, 200, withTicket(booking));
 });
 
 router.post("/api/bookings/:reference/cancel", async (req, res) => {
@@ -150,7 +162,14 @@ router.post("/api/waitlist/:id/accept", async (req, res) => {
 return sendJson(res, 201, await waitlistService.accept(userId(req), req.params.id));
 });
 
+router.post("/api/checkin", async (req, res) => {
+staffId(req);
+limit(checkinLimiter, req);
+return sendJson(res, 200, await checkinService.checkIn(req.body));
+});
+
 const server = http.createServer(async (req, res) => {
+applySecurityHeaders(res);
 try {
 const url = new URL(req.url, "http://localhost");
 const pathname = url.pathname;

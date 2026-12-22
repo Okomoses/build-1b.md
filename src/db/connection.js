@@ -11,6 +11,7 @@ const MIGRATIONS = [
   ["bookings", "expires_at", "ALTER TABLE bookings ADD COLUMN expires_at TEXT"],
   ["bookings", "cancelled_at", "ALTER TABLE bookings ADD COLUMN cancelled_at TEXT"],
   ["bookings", "refund_cents", "ALTER TABLE bookings ADD COLUMN refund_cents INTEGER"],
+  ["bookings", "checked_in_at", "ALTER TABLE bookings ADD COLUMN checked_in_at TEXT"],
 ];
 
 function migrate(db) {

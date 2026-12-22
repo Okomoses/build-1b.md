@@ -54,6 +54,11 @@ async transitionBooking(reference, fromStatus, patch) {
     if (!b || b.status !== fromStatus) return null;
     Object.assign(b, patch); return b;
     },
+async checkInBooking(reference, checkedInAt) {
+    const b = bookingsByRef.get(reference);
+    if (!b || b.status !== "paid") return null;
+    b.status = "checked_in"; b.checkedInAt = checkedInAt; return b;
+    },
 async insertWaitlist(entry) { waitlistById.set(entry.id, entry); return entry; },
 async getWaitlist(id) { return waitlistById.get(id) ?? null; },
 async listWaitlistByTier(tierId) { return [...waitlistById.values()].filter((w) => w.tierId === tierId); },

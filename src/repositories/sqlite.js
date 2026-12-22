@@ -1,6 +1,6 @@
 const toEvent = (r) => r && ({ id: r.id, title: r.title, city: r.city, venue: r.venue, date: r.date, status: r.status, organizerId: r.organizer_id ?? null, createdAt: r.created_at });
 const toTier = (r) => r && ({ id: r.id, eventId: r.event_id, name: r.name, priceCents: r.price_cents, capacity: r.capacity, booked: r.sold });
-const toBooking = (r) => r && ({ id: r.id, reference: r.reference, userId: r.user_id, tierId: r.tier_id, quantity: r.quantity, totalCents: r.total_cents, status: r.status, chargeId: r.charge_id ?? undefined, createdAt: r.created_at, paidAt: r.paid_at ?? undefined, expiresAt: r.expires_at ?? undefined, cancelledAt: r.cancelled_at ?? undefined, refundCents: r.refund_cents ?? undefined });
+const toBooking = (r) => r && ({ id: r.id, reference: r.reference, userId: r.user_id, tierId: r.tier_id, quantity: r.quantity, totalCents: r.total_cents, status: r.status, chargeId: r.charge_id ?? undefined, createdAt: r.created_at, paidAt: r.paid_at ?? undefined, expiresAt: r.expires_at ?? undefined, cancelledAt: r.cancelled_at ?? undefined, refundCents: r.refund_cents ?? undefined, checkedInAt: r.checked_in_at ?? undefined });
 const toWaitlist = (r) => r && ({ id: r.id, tierId: r.tier_id, userId: r.user_id, quantity: r.quantity, status: r.status, createdAt: r.created_at, offerExpiresAt: r.offer_expires_at ?? undefined, bookingReference: r.booking_reference ?? undefined });
 
 function toUser(row) {
@@ -70,6 +70,11 @@ export function createSqliteRepository(db) {
       const r = db.prepare("UPDATE bookings SET status=?, charge_id=?, paid_at=?, expires_at=?, cancelled_at=?, refund_cents=? WHERE reference=? AND status=?")
         .run(next.status, next.chargeId ?? null, next.paidAt ?? null, next.expiresAt ?? null, next.cancelledAt ?? null, next.refundCents ?? null, reference, fromStatus);
       return r.changes > 0 ? next : null;
+    },
+    async checkInBooking(reference, checkedInAt) {
+      const r = db.prepare("UPDATE bookings SET status='checked_in', checked_in_at=? WHERE reference=? AND status='paid'")
+        .run(checkedInAt, reference);
+      return r.changes > 0 ? toBooking(db.prepare("SELECT * FROM bookings WHERE reference = ?").get(reference)) : null;
     },
     async insertWaitlist(w) {
       db.prepare("INSERT OR IGNORE INTO users (id) VALUES (?)").run(w.userId);

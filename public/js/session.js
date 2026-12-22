@@ -23,6 +23,7 @@ export async function renderNav() {
   }
   const links = [el("a", { href: "/tickets.html", text: "My tickets" })];
   if (user.role === "organizer") links.push(el("a", { href: "/organizer.html", text: "Organizer" }));
+  if (user.role === "staff") links.push(el("a", { href: "/checkin.html", text: "Check-in" }));
   const out = el("button", { type: "button", text: "Logout" });
   out.addEventListener("click", () => { logout(); location.href = "/"; });
   nav.replaceChildren(el("span", { text: user.email + " (" + user.role + ") " }), ...links, out);

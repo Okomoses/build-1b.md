@@ -81,3 +81,6 @@ article a:hover { text-decoration: underline; }
   main { padding: 1rem 0.9rem 2.5rem; }
   ul { grid-template-columns: 1fr; }
 }
+
+canvas { max-width: 100%; height: auto; display: block; image-rendering: pixelated; }
+code { word-break: break-all; }

@@ -1,3 +1,5 @@
+process.env.TOKEN_SECRET = process.env.TOKEN_SECRET || "test-token-secret";
+process.env.TICKET_SECRET = process.env.TICKET_SECRET || "test-ticket-secret";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createApp } from "../src/http/app.js";

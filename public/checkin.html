@@ -1,0 +1,26 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff check-in</title>
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<header><a href="/">All events</a> <nav id="nav"></nav></header>
+<main>
+<h1>Staff check-in</h1>
+<p id="status" role="status">Loading...</p>
+<label for="event">Event</label>
+<select id="event"></select>
+<label for="code">Ticket code</label>
+<textarea id="code" rows="3" autocomplete="off"></textarea>
+<button id="scan" type="button">Scan with camera</button>
+<video id="camera" playsinline hidden></video>
+<button id="submit" type="button">Check in</button>
+<p id="result" role="alert"></p>
+</main>
+<script type="module" src="/js/pages/checkin.js"></script>
+<script type="module" src="/js/session.js"></script>
+</body>
+</html>

@@ -43,3 +43,10 @@ Build 7 step 1, 2026-12-21:
 - Cause: console buffer bug on long multi-line paste.
 - Fix: one file per paste, commit separately, verify with git diff first.
 - Spec conflict: S13 says another attendee's booking gives FORBIDDEN, AI prompt says NOT_FOUND. Decision pending before guards step.
+
+Build 9, 2026-12-22:
+- Wrong: AI edit script replaced the first "load();" in tickets.js (inside the pay button handler) instead of the final one, so the QR renderer was nested inside a click handler and invisible to the card code. node --check still passed because it was syntactically valid.
+- Cause: string replace hits the first match; the file had several identical lines.
+- Fix: moved the function to top level by extracting the block, verified line numbers with Select-String. Lesson: anchor edits on unique context, and syntax checks do not prove scope.
+- Wrong: tests passed locally only because TOKEN_SECRET was set in the terminal; in a clean shell 2 tests failed. Would have failed first CI run.
+- Fix: test files set their own throwaway secrets.
