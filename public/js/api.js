@@ -1,6 +1,9 @@
-﻿const uid = localStorage.getItem("uid") || (() => { const id = "usr_" + Math.random().toString(36).slice(2, 10); localStorage.setItem("uid", id); return id; })();
+export const getToken = () => localStorage.getItem("authToken");
+export const getUser = () => JSON.parse(localStorage.getItem("authUser") || "null");
+export function logout() { localStorage.removeItem("authToken"); localStorage.removeItem("authUser"); }
+function saveAuth(result) { localStorage.setItem("authToken", result.token); localStorage.setItem("authUser", JSON.stringify(result.user)); return result; }
 async function req(path, opts = {}) {
-  const res = await fetch(path, { ...opts, headers: { "Content-Type": "application/json", "x-user-id": uid, ...(opts.headers || {}) } });
+  const res = await fetch(path, { ...opts, headers: { "Content-Type": "application/json", ...(getToken() ? { Authorization: "Bearer " + getToken() } : {}), ...(opts.headers || {}) } });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) { const err = new Error(data?.error?.message || res.statusText); err.code = data?.error?.code; err.status = res.status; throw err; }
   return data;
@@ -15,3 +18,5 @@ export function listEvents({ q = "", city = "", maxPriceCents = null, sort = "da
 export const getEvent = (id) => req("/api/events/" + encodeURIComponent(id));
 export const createBooking = (body) => req("/api/bookings", { method: "POST", body: JSON.stringify(body) });
 export const pay = (reference, body) => req("/api/bookings/" + encodeURIComponent(reference) + "/pay", { method: "POST", body: JSON.stringify(body) });
+export const register = async (body) => saveAuth(await req("/api/auth/register", { method: "POST", body: JSON.stringify(body) }));
+export const login = async (body) => saveAuth(await req("/api/auth/login", { method: "POST", body: JSON.stringify(body) }));
