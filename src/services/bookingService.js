@@ -3,7 +3,7 @@ import { canTransition } from "../domain/bookingStateMachine.js";
 import { AppError, validation, notFound, forbidden, conflict } from "../lib/errors.js";
 function requireUser(userId) {
 if (typeof userId !== "string" || userId.trim() ==="") { 
-throw new  AppError(401 ,"UNAUTHORIZED", "x-user-id header is required");
+throw new AppError(401, "UNAUTHENTICATED", "Authentication is required");
 }
 return userId.trim();
 }

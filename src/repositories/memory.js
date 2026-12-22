@@ -2,7 +2,11 @@ export function createMemoryRepository() {
 const events = new Map();
 const tiers = new Map();
 const bookingsByRef = new Map();
+const usersById = new Map();
 return {
+async insertUser(user) { usersById.set(user.id, user); return user; },
+async getUserByEmail(email) { return [...usersById.values()].find((u) => u.email === email) ?? null; },
+async getUserById(id) { return usersById.get(id) ?? null; },
 async insertEvent(event) { 
     events.set(event.id, event); return event;
     },

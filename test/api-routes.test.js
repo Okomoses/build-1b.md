@@ -5,13 +5,15 @@ import { createMemoryRepository } from "../src/repositories/memory.js";
 import { createMockPaymentGateway } from "../src/lib/mockPaymentGateway.js";
 import { createEventService } from "../src/services/eventService.js";
 import { createBookingService } from "../src/services/bookingService.js";
+import { createAuthService } from "../src/services/authService.js";
 
-let server, base;
+let server, base, token;
 before(async () => {
   const repo = createMemoryRepository();
   server = createApp({
     eventService: createEventService(repo),
     bookingService: createBookingService(repo, createMockPaymentGateway()),
+    authService: createAuthService(repo),
   });
   await new Promise((r) => server.listen(0, r));
   base = `http://localhost:${server.address().port}`;
@@ -21,7 +23,7 @@ after(() => server.close());
 async function call(method, path, body) {
   const res = await fetch(base + path, {
     method,
-    headers: { "content-type": "application/json", "x-user-id": "user1" },
+    headers: { "content-type": "application/json", ...(token ? { authorization: "Bearer " + token } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
   return { status: res.status, data: await res.json() };
@@ -29,6 +31,10 @@ async function call(method, path, body) {
 
 test("api: every route responds", async () => {
   assert.equal((await call("GET", "/health")).status, 200);
+  assert.equal((await call("GET", "/api/bookings")).status, 401);
+  const reg = await call("POST", "/api/auth/register", { email: "a@test.com", password: "password123" });
+  assert.equal(reg.status, 201);
+  token = reg.data.token;
 
   const event = await call("POST", "/api/events", {
     title: "T", city: "Lagos", venue: "V", date: "2027-03-15",
